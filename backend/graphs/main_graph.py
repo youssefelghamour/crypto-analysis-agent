@@ -1,11 +1,9 @@
 
 """Main LangGraph workflow orchestrating discussion and report requests."""
 
-import sqlite3
 import json
 
 from langchain_core.messages import AIMessage
-from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import StateGraph, START, END
 
 from agents.planner import planner_node
@@ -14,8 +12,8 @@ from graphs.discussion import build_discussion_graph
 from graphs.report import build_report_graph
 
 
-def build_main_graph():
-    """Build the main workflow and configure persistent conversation memory."""
+def build_main_graph(checkpointer):
+    """Build the main workflow and configure persistent checkpointer"""
 
     discussion_graph = build_discussion_graph()
     report_graph = build_report_graph()
@@ -98,13 +96,6 @@ def build_main_graph():
     graph_builder.add_edge("discussion", END)
     graph_builder.add_edge("report", END)
 
-    # Conversation persistence
-    conn = sqlite3.connect(
-        "checkpoints.sqlite",
-        check_same_thread=False,
-    )
-    checkpointer = SqliteSaver(conn)
-
     graph = graph_builder.compile(checkpointer=checkpointer)
 
-    return graph, conn
+    return graph

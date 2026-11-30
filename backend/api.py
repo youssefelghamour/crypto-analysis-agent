@@ -7,15 +7,38 @@ from graphs.main_graph import build_main_graph
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
+from contextlib import asynccontextmanager
+from langgraph.checkpoint.postgres import PostgresSaver
+from database.connection import DATABASE_URL
+from fastapi import HTTPException
+from database.operations import (
+    resolve_thread_id,
+    persist_agent_result,
+)
+from routers.conversations import router as conversations_router
+from routers.reports import router as reports_router
 import time
 import httpx
 import asyncio
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Manage the PostgreSQL checkpointer connection"""
+
+    with PostgresSaver.from_conn_string(DATABASE_URL) as checkpointer:
+        checkpointer.setup()
+
+        app.state.checkpointer = checkpointer
+        app.state.agent = build_main_graph(checkpointer)
+
+        yield
+
 app = FastAPI(
     title="Crypto Analysis Agent API",
     description="Generate cryptocurrency reports and discuss market conditions",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -26,14 +49,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(conversations_router)
+app.include_router(reports_router)
 
-# Build the graph once when the API starts
-agent, db_connection = build_main_graph()
 
 
 class AgentRequest(BaseModel):
     """Request body for interacting with the agent"""
     message: str = Field(min_length=1)
+    user_id: str = Field(min_length=1)
     thread_id: str | None = None
 
 
@@ -47,9 +71,18 @@ def health_check():
 def interact_with_agent(request: AgentRequest):
     """Invokes the main agentic workflow with the user message"""
 
-    thread_id = request.thread_id or str(uuid4())
+    thread_id, is_new = resolve_thread_id(
+        request.thread_id,
+        request.user_id,
+    )
 
-    result = agent.invoke(
+    if thread_id is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found.",
+        )
+
+    result = app.state.agent.invoke(
         {
             "request": request.message,
             "messages": [HumanMessage(content=request.message)],
@@ -57,15 +90,28 @@ def interact_with_agent(request: AgentRequest):
         config={"configurable": {"thread_id": thread_id}},
     )
 
-    if result.get("intent") == "report":
+    intent = result.get("intent")
+
+    if intent == "report":
         response = jsonable_encoder(result.get("final_report"))
     else:
         response = result.get("discussion_response")
 
+    # report_id will be None if the response is a discussion response
+    report_id = persist_agent_result(
+        user_id=request.user_id,
+        thread_id=thread_id,
+        message=request.message,
+        intent=intent,
+        response=response,
+        is_new=is_new,
+    )
+
     return {
         "thread_id": thread_id,
-        "intent": result.get("intent"),
+        "intent": intent,
         "response": response,
+        "report_id": report_id,
     }
 
 
