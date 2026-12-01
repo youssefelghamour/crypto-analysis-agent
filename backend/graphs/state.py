@@ -22,6 +22,9 @@ class AnalysisState(TypedDict):
     # Discussion branch output
     discussion_response: str | None
 
+    # The final response of the Research agent LLM include a summary result of the tool calls
+    research_agent_response: str | None
+
     # Conversation history, preserved across turns
     messages: Annotated[list[AnyMessage], add_messages]
 

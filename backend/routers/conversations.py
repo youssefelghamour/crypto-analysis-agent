@@ -2,6 +2,8 @@
 from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import delete, select
 
+from langchain_core.messages import HumanMessage, AIMessage
+
 from database.models import Conversation, Report
 from database.session import SessionLocal
 
@@ -26,9 +28,10 @@ def list_conversations(user_id: str = Query(min_length=1)):
 @router.get("/{thread_id}")
 def get_conversation(
     thread_id: str,
+    request: Request,
     user_id: str = Query(min_length=1),
 ):
-    """Retrieve one conversation with its reports"""
+    """Retrieve one conversation with its messages & reports from LangGraph checkpoints"""
 
     with SessionLocal() as db:
         conversation = db.scalar(
@@ -44,22 +47,28 @@ def get_conversation(
                 detail="Conversation not found.",
             )
 
-        return {
-            "thread_id": conversation.thread_id,
-            "user_id": conversation.user_id,
-            "title": conversation.title,
-            "created_at": conversation.created_at,
-            "updated_at": conversation.updated_at,
-            "reports": [
-                {
-                    "id": str(report.id),
-                    "title": report.title,
-                    "prompt": report.prompt,
-                    "created_at": report.created_at,
-                }
-                for report in conversation.reports
-            ],
-        }
+    # Retrieve the conversation's latest state from LangGraph using its thread_id
+    state = request.app.state.agent.get_state(
+        {"configurable": {"thread_id": thread_id}}
+    )
+
+    messages = []
+
+    # Convert messages into the format expected by the frontend
+    for message in state.values.get("messages", []):
+        if isinstance(message, HumanMessage):
+            role = "user"
+        elif isinstance(message, AIMessage):
+            role = "assistant"
+        else:
+            continue
+
+        messages.append({
+            "role": role,
+            "content": message.content,
+        })
+
+    return {"thread_id": thread_id, "messages": messages}
 
 
 @router.delete("/{thread_id}")

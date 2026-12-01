@@ -54,6 +54,12 @@ def build_research_graph():
     def route_after_agent(state: AnalysisState) -> str:
         """Execute requested tools or proceed to structured output agents"""
 
+        # The final response is stored in AnalysisState, not in messages
+        # If it exists that means the research agent is done, move to structurer
+        if state.get("research_agent_response") is not None:
+            return "structurer"
+
+        # Otherwise, check whether the Research Agent requested tools
         last_message = state["messages"][-1]
 
         if last_message.tool_calls:

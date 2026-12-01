@@ -54,13 +54,6 @@ llm_with_tools = llm.bind_tools(tools)
 
 def research_agent_node(state: dict) -> dict:
    """Select the next research tool or finish evidence collection"""
-   
-   for i, message in enumerate(state["messages"]):
-      print(
-         f"Message {i}: {type(message).__name__} | "
-         f"Tool: {getattr(message, 'name', None)} | "
-         f"{count_tokens_approximately([message])} tokens"
-      )
 
    response = llm_with_tools.invoke(
       [
@@ -69,4 +62,14 @@ def research_agent_node(state: dict) -> dict:
       ]
    )
 
-   return {"messages": [response]}
+   # Tools calls messages go into messages so ToolNode can execute them
+   if response.tool_calls:
+      return {
+         "messages": [response],
+         "research_agent_response": None,
+      }
+
+   # The final answer goes into research_agent_response
+   return {
+      "research_agent_response": str(response.content)
+   }
