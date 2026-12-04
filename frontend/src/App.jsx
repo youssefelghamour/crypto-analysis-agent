@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "./App.css";
@@ -6,12 +6,22 @@ import MarketTicker from "./MarketTicker";
 import MarketWatch from "./MarketWatch";
 import MarketPerformance from "./MarketPerformance";
 import MarketReportView from "./MarketReportView";
+import ReportsPage from "./ReportsPage";
 
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-function createThreadId() {
-  return crypto.randomUUID();
+
+/**
+ * Get the thread_id from the URL in case of a refresh: /conversation/thread_id
+ * Or from localstorage if it exists
+ */
+function getInitialThreadId() {
+  const match = window.location.pathname.match(/^\/conversations\/([^/]+)$/);
+
+  return match
+    ? decodeURIComponent(match[1])
+    : localStorage.getItem("crypto-agent-thread-id") || null;
 }
 
 function normalizeMarkdown(content) {
@@ -31,59 +41,126 @@ function formatPrice(value) {
 
 
 function App() {
-  const [threadId, setThreadId] = useState(() => {
-    return localStorage.getItem("crypto-agent-thread-id") || createThreadId();
-  });
+  const [userId] = useState(() => {
+    // Get user id from localstorage if it exists
+    let id = localStorage.getItem("crypto-agent-user-id");
 
-  const [messages, setMessages] = useState(() => {
-    const savedThreadId = localStorage.getItem("crypto-agent-thread-id");
-    if (!savedThreadId) return [];
-
-    try {
-      return JSON.parse(
-        localStorage.getItem(`crypto-agent-messages-${savedThreadId}`) || "[]"
-      );
-    } catch {
-      return [];
+    // Otherwise create a new one and store it
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("crypto-agent-user-id", id);
     }
-  });
 
+    return id;
+  });
+  // Only needed on refresh and startup to restore the last conversation
+  // Used in useEffect and seperated from ThreadId so when the threadId changes from
+  // an agent response, we don't reload the conversation with a request to the backend
+  const [initialThreadId] = useState(getInitialThreadId);
+  const [threadId, setThreadId] = useState(initialThreadId);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  // Controls which page is displayed: overview (main page), discussion, report and analysis
-  const [activePage, setActivePage] = useState("overview");
-
+  const [activePage, setActivePage] = useState(() => {
+    // Controls which page is displayed: overview (main page), discussion, report and analysis
+    // Stay on a discussion page on refresh, otherwise display active page from localstorage or overview
+    return window.location.pathname.startsWith("/conversations/")
+      ? "discussion"
+      : localStorage.getItem("crypto-agent-active-page") || "overview";
+  });
   const [globalStats, setGlobalStats] = useState(null);
+  const [conversations, setConversations] = useState([]);
 
+
+  /** Saves threadId to localStorage whenever it changes in state */
   useEffect(() => {
-    // saves thread id and messages to localStorage whenever either changes
-    localStorage.setItem("crypto-agent-thread-id", threadId);
-    localStorage.setItem(
-      `crypto-agent-messages-${threadId}`,
-      JSON.stringify(messages)
-    );
-  }, [threadId, messages]);
+    if (threadId) {
+      localStorage.setItem("crypto-agent-thread-id", threadId);
+    } else {
+      localStorage.removeItem("crypto-agent-thread-id");
+    }
+  }, [threadId]);
 
+  /** Restore the conversation messages from the backend after a page refresh
+   * We use initialThreadId so this only loads the conversation that existed
+   * when the app opened, not every time threadId changes
+   */
+  useEffect(() => {
+    if (!initialThreadId) return;
 
+    async function loadConversation() {
+      const response = await fetch(
+        `${API_URL}/conversations/${encodeURIComponent(initialThreadId)}?user_id=${encodeURIComponent(userId)}`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to load conversation: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setMessages(data.messages);
+    }
+
+    loadConversation().catch(console.error);
+  }, [initialThreadId, userId]);
+
+  /** Saves active page to localstorage whenever it changes in state */
+  useEffect(() => {
+    localStorage.setItem("crypto-agent-active-page", activePage);
+  }, [activePage]);
+
+  /** Fetch the user's conversations for the history in the sidebar */
+  useEffect(() => {
+    loadConversations().catch(console.error);
+  }, [userId]);
+
+  /** Handle browser back and forward navigation
+   * Load the conversation matching the URL, or clear the chat if no ID exists
+   */
+  useEffect(() => {
+    function handlePopState() {
+      const match = window.location.pathname.match(
+        /^\/conversations\/([^/]+)$/
+      );
+
+      if (match) {
+        // Restore the conversation without creating another history entry
+        openConversation(decodeURIComponent(match[1]), false);
+      } else {
+        // No conversation ID in the URL: show a fresh discussion
+        setThreadId(null);
+        setMessages([]);
+        setActivePage("discussion");
+      }
+    }
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [openConversation]);
+
+  /** Fetches Global Stats from the backend and update stats every 5 min */
   useEffect(() => {
     let active = true;
 
     async function fetchGlobalStats() {
-        try {
-          const response = await fetch(`${API_URL}/market/global`);
+      try {
+        const response = await fetch(`${API_URL}/market/global`);
 
-          if (!response.ok) {
-            throw new Error("Failed to fetch global market data");
-          }
-
-          const data = await response.json();
-
-          if (active) {
-            setGlobalStats(data);
-          }
-        } catch (error) {
-          console.error("Global market data error:", error);
+        if (!response.ok) {
+          throw new Error("Failed to fetch global market data");
         }
+
+        const data = await response.json();
+
+        if (active) {
+          setGlobalStats(data);
+        }
+      } catch (error) {
+        console.error("Global market data error:", error);
+      }
     }
 
     fetchGlobalStats();
@@ -97,8 +174,27 @@ function App() {
   }, []);
 
 
+  /** Fetch the user's conversations to update the sidebar history
+   * with the newly created conversation
+   */
+  async function loadConversations() {
+    const response = await fetch(
+      `${API_URL}/conversations?user_id=${encodeURIComponent(userId)}`
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to load conversations: ${response.status}`);
+    }
+
+    const data = await response.json();
+    setConversations(data);
+  }
+
   async function sendMessage(event) {
     event.preventDefault();
+
+    // Flag to check if we're creating a new cnoversation
+    const isNewConversation = !threadId;
 
     const message = input.trim();
     if (!message || loading) return;
@@ -112,7 +208,11 @@ function App() {
       const response = await fetch(`${API_URL}/agent`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, thread_id: threadId }),
+        body: JSON.stringify({
+          user_id: userId,
+          message,
+          thread_id: threadId,
+        }),
       });
 
       if (!response.ok) {
@@ -130,6 +230,21 @@ function App() {
           intent: data.intent,
         },
       ]);
+
+      // Save the threadID in state
+      setThreadId(data.thread_id);
+
+      if (isNewConversation) {
+        // Refresh sidebar history only after a new conversation is added
+        await loadConversations();
+
+        // Update the URL with the new conversation threadId
+        window.history.pushState(
+          {},
+          "",
+          `/conversations/${encodeURIComponent(data.thread_id)}`
+        );
+      }
     } catch (error) {
       setMessages((current) => [
         ...current,
@@ -140,12 +255,67 @@ function App() {
     }
   }
 
+  /** Start a new conversation. Backend will genereate its threadId when the first msg is sent */
   function startNewChat() {
     if (loading) return;
-    setThreadId(createThreadId());
+    setThreadId(null);
     setMessages([]);
     setActivePage("discussion");
+
+    // Remove the conversation threadId from the URL
+    window.history.pushState({}, "", "/");
   }
+
+  /** Switch to an existing cliked-on conversation and fetche its messages
+   * updateUrl: flag that controls whether the function changes the browser URL
+   *    - User clicks a conversation: We fetch its messages AND update the URL
+   *    - User clicks Back/Forward: The browser has already changed the URL, we only fetch the messages
+   */
+  async function openConversation(selectedThreadId, updateUrl = true) {
+    if (loading) return;
+
+    try {
+      const response = await fetch(
+        `${API_URL}/conversations/${encodeURIComponent(selectedThreadId)}?user_id=${encodeURIComponent(userId)}`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to load conversation: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      setThreadId(data.thread_id);
+      setMessages(data.messages);
+      setActivePage("discussion");
+
+      // Update the URL to match the selected conversation only when the user manually selects a conversation
+      if (updateUrl) {
+        window.history.pushState(
+          {},
+          "",
+          `/conversations/${encodeURIComponent(data.thread_id)}`
+        );
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  /** Update the URL and activePage for the current page */
+  function navigateToPage(page) {
+    setActivePage(page);
+
+    const paths = {
+      overview: "/",
+      analysis: "/analysis",
+      reports: "/reports",
+      discussion: "/discussion",
+    };
+
+    window.history.pushState({}, "", paths[page]);
+  }
+
 
   return (
     <div className="app">
@@ -163,32 +333,46 @@ function App() {
         <nav className="navigation">
           <button
             className={activePage === "overview" ? "nav-item active" : "nav-item"}
-            onClick={() => setActivePage("overview")}
+            onClick={() => navigateToPage("overview")}
           >
             <span>▦</span> Overview
           </button>
 
           <button
             className={activePage === "analysis" ? "nav-item active" : "nav-item"}
-            onClick={() => setActivePage("analysis")}
+            onClick={() => navigateToPage("analysis")}
           >
             <span>⌁</span> Market analysis
           </button>
 
           <button
             className={activePage === "reports" ? "nav-item active" : "nav-item"}
-            onClick={() => setActivePage("reports")}
+            onClick={() => navigateToPage("reports")}
           >
             <span>▤</span> Reports
           </button>
 
           <button
             className={activePage === "discussion" ? "nav-item active" : "nav-item"}
-            onClick={() => setActivePage("discussion")}
+            onClick={() => navigateToPage("discussion")}
           >
             <span>◌</span> Discussion
           </button>
         </nav>
+
+        <div className="conversation-history">
+          <span className="nav-label">RECENT DISCUSSIONS</span>
+
+          {conversations.map((conversation) => (
+            <button
+              key={conversation.thread_id}
+              className={`conversation-item ${(threadId === conversation.thread_id && activePage === "discussion") ? "active" : ""}`}
+              onClick={() => openConversation(conversation.thread_id)}
+            >
+              {conversation.title || "New discussion"}
+            </button>
+          ))}
+        </div>
 
         <div className="sidebar-bottom">
           <button className="new-chat-button" onClick={startNewChat}>
@@ -365,7 +549,11 @@ function App() {
           </section>
         )}
 
-        {(activePage === "analysis" || activePage === "reports") && (
+        {activePage === "reports" && (
+          <ReportsPage userId={userId} />
+        )}
+
+        {(activePage === "analysis") && (
           <section className="empty-workspace">
             <span className="eyebrow">COMING NEXT</span>
             <h2>{activePage === "analysis" ? "Market analysis" : "Research reports"}</h2>

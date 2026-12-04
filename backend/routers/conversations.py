@@ -1,8 +1,9 @@
 """Conversation endpoints"""
 from fastapi import APIRouter, HTTPException, Query, Request
+import json
 from sqlalchemy import delete, select
 
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
 
 from database.models import Conversation, Report
 from database.session import SessionLocal
@@ -55,18 +56,66 @@ def get_conversation(
     messages = []
 
     # Convert messages into the format expected by the frontend
+    pending_activities = []
     for message in state.values.get("messages", []):
         if isinstance(message, HumanMessage):
             role = "user"
+
         elif isinstance(message, AIMessage):
+            # Skip internal tool calls and empty assistant messages
+            if message.tool_calls or not message.content:
+                continue
+
             role = "assistant"
+
         else:
             continue
+
+        if message.additional_kwargs.get("intent") == "report":
+            message.content = json.loads(message.content)
 
         messages.append({
             "role": role,
             "content": message.content,
+            "intent": message.additional_kwargs.get("intent"),
         })
+
+        """ Include tool calls inthe response to diplsay in the activity
+        if isinstance(message, HumanMessage):
+            messages.append({
+                "role": "user",
+                "content": message.content,
+            })
+
+        elif isinstance(message, AIMessage):
+            # Remember the tools requested by the assistant for each prompt
+            for tool_call in message.tool_calls:
+                pending_activities.append({
+                    "id": tool_call["id"],
+                    "name": tool_call["name"],
+                    "status": "running",
+                })
+
+            # Only add assistant messages that contain an actual response
+            if message.content:
+                messages.append({
+                    "role": "assistant",
+                    "content": message.content,
+                    "intent": message.additional_kwargs.get("intent"),
+                    "activities": pending_activities,
+                })
+
+                pending_activities = []
+
+        elif isinstance(message, ToolMessage):
+            # Mark the matching tool as completed or failed
+            for activity in pending_activities:
+                if activity["id"] == message.tool_call_id:
+                    activity["status"] = getattr(
+                        message, "status", "success"
+                    )
+                    break
+        """
 
     return {"thread_id": thread_id, "messages": messages}
 

@@ -104,6 +104,89 @@
   font-weight: 600;
 }
 
+.conversation-history {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 20px 0;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.conversation-history .nav-label {
+  margin: 0 0 8px 10px;
+}
+
+.conversation-item {
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #687587;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.conversation-item:hover {
+  background: #f5f7f8;
+  color: #263445;
+}
+
+.conversation-item.active {
+  background: #eaf5ef;
+  color: #16834a;
+  font-weight: 600;
+}
+
+
+.message-activities {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: #f5f7f8;
+  border: 1px solid #e8eaed;
+  border-radius: 9px;
+}
+
+.activities-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #687587;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 12px;
+}
+
+.activity-name {
+  color: #344256;
+  text-transform: capitalize;
+}
+
+.activity-status {
+  color: #16834a;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+
+
 .sidebar-bottom {
   margin-top: auto;
 }

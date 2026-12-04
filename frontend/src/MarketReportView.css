@@ -1,4 +1,3 @@
-
 .market-report {
   display: flex;
   flex-direction: column;
@@ -36,6 +35,21 @@
   border-radius: 20px;
   background: #edf2f7;
   font-size: 12px;
+}
+
+.confidence-high {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.confidence-medium {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+.confidence-low {
+    color: #b91c1c;
+    background: #fee2e2;
 }
 
 /* Sections */

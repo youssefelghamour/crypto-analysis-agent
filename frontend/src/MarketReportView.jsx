@@ -84,14 +84,14 @@ function MarketReportView({ report }) {
                     </span>
                 </div>
 
-                <span className={`confidence ${analysis.confidence}`}>
-                    {analysis.confidence} confidence
+                <span className={`confidence confidence-${analysis.confidence?.toLowerCase()}`}>
+                    {analysis.confidence} Confidence
                 </span>
             </div>
 
             <section className="report-section">
                 <h3>Summary</h3>
-                <p>{analysis.summary}</p>
+                <p className="report-analysis-text">{analysis.summary}</p>
             </section>
 
             <section className="report-section">
@@ -175,7 +175,7 @@ function MarketReportView({ report }) {
 
             <section className="report-section">
                 <h3>Key findings</h3>
-                <ul>
+                <ul className="report-findings-list">
                     {analysis.key_findings.map((finding, index) => (
                         <li key={index}>{finding}</li>
                     ))}
@@ -184,7 +184,7 @@ function MarketReportView({ report }) {
 
             <section className="report-section">
                 <h3>Risks</h3>
-                <ul>
+                <ul className="report-findings-list">
                     {analysis.risks.map((risk, index) => (
                         <li key={index}>{risk}</li>
                     ))}
@@ -193,12 +193,12 @@ function MarketReportView({ report }) {
 
             <section className="report-section">
                 <h3>Market outlook</h3>
-                <p>{analysis.outlook}</p>
+                <p className="report-analysis-text">{analysis.outlook}</p>
             </section>
 
             <section className="report-section">
                 <h3>Confidence assessment</h3>
-                <p>{analysis.confidence_reason}</p>
+                <p className="report-analysis-text">{analysis.confidence_reason}</p>
             </section>
 
             <section className="report-section">
