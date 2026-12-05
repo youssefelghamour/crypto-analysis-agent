@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import MarketReportView from "./MarketReportView";
+import "./MarketReportView.css";
 import "./ReportsPage.css";
 
 
@@ -74,7 +75,7 @@ export default function ReportsPage({ userId }) {
                 </button>
 
                 <div className="report-detail-header">
-                    <h2>{selectedReport.title}</h2>
+                    {/*<h2>{selectedReport.title}</h2>*/}
                     <span>{new Date(selectedReport.created_at).toLocaleDateString()}</span>
                 </div>
 

@@ -198,6 +198,11 @@ function MarketReportView({ report }) {
 
             <section className="report-section">
                 <h3>Confidence assessment</h3>
+                <div className="confidence-badge">
+                    <span className={`confidence confidence-${analysis.confidence?.toLowerCase()}`}>
+                        {analysis.confidence} Confidence
+                    </span>
+                </div>
                 <p className="report-analysis-text">{analysis.confidence_reason}</p>
             </section>
 
