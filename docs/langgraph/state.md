@@ -391,3 +391,22 @@ The following is an illustrative example of what the state could look like after
 The example illustrates how the same information can appear in different parts of the state for different purposes. For example, `historical_data` holds the raw tool response, while `final_report.price_history` contains the normalized observations prepared for the final report. Similarly, `analysis` holds the analyst's output, which is also included in the completed `final_report`.
 
 The final report is then added to the message history by `append_report_message`, allowing it to be retrieved as part of the conversation.
+
+
+### Historical Data Handling
+
+Historical price and volume data are handled differently during report creation and discussion retrieval.
+
+**During report creation:**
+
+1. `execute_research_tools()` in `graphs/research.py` collects the historical data returned by the research tools and stores it directly in the state, and substitutes the toold result with a confirmation message so the LLM does not keep calling the tool indefinitely to get a result (it is instructued in the system prompt to consider this confirmation message as an indication that the tool ran successfully).
+2. `map_research_data()` maps all the research result into the state and skips historical_data because it has already been added by the previous node.
+3. The `metrics_node` uses this data for calculating the metrics.
+4. `report_builder_node` in `report_builder.py` uses this data through functions such as `build_price_history()` and `build_volume_history()`. These functions use the `PricePoint` and `VolumePoint` schemas to structure the data and add `price_history` and `volume_history` to the final report in the graph state.
+5. The complete data is persisted in PostgreSQL as part of the report, allowing the frontend to build historical charts.
+
+**During discussion retrieval:**
+
+`discussion_node()` in `main_graph.py` filters `price_history` and `volume_history` out of previous report messages before passing conversation history to the discussion subgraph.
+
+**Why:** Historical data is needed for calculations and frontend visualizations, but including large time-series lists in the LLM's conversation context wastes tokens. Filtering them during retrieval preserves the data in the saved reports while keeping the discussion context smaller.
