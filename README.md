@@ -65,9 +65,13 @@ flowchart TB
                 direction TB
                 RESEARCH_AGENT[Research Agent]
                 RESEARCH_TOOLS[ToolNode: Market and News Tools]
+                STRUCTURER[Research Structurer]
+                MAP_DATA[Map Research Data]
 
                 RESEARCH_AGENT -->|Tool calls| RESEARCH_TOOLS
                 RESEARCH_TOOLS --> RESEARCH_AGENT
+                RESEARCH_AGENT -->|Research complete| STRUCTURER
+                STRUCTURER --> MAP_DATA
             end
 
             METRICS[Metrics Node]
