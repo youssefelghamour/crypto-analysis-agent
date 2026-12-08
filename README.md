@@ -93,6 +93,11 @@ flowchart TB
 
     MAIN <-->|Checkpointing| DB[(PostgreSQL)]
     API <-->|Conversations and Reports| DB
+
+    style MAIN fill:#1E293B,stroke:#475569,color:#E2E8F0,stroke-width:2px
+    style DISCUSSION fill:#172B3D,stroke:#3B6685,color:#CBD5E1
+    style REPORT fill:#1C302B,stroke:#426B58,color:#CBD5E1
+    style RESEARCH fill:#243B32,stroke:#527A64,color:#E2E8F0
 ```
 
 The main graph routes requests to either the discussion or report workflow. The report workflow executes research, metrics calculation, analysis, and report construction sequentially. Its result returns to the main graph, where the generated report is appended to the conversation messages before the graph returns its result to the backend.
