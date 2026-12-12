@@ -11,6 +11,13 @@ The original research data and historical time series remain unchanged
 """
 
 from statistics import mean, pstdev
+
+from analytics.drawdown import calculate_drawdown
+from analytics.macd import calculate_macd
+from analytics.moving_averages import calculate_ema, calculate_sma
+from analytics.rsi import calculate_rsi
+from analytics.volatility import calculate_volatility
+
 from graphs.state import AnalysisState
 from schemas.report import MarketMetrics
 
@@ -41,11 +48,18 @@ def metrics_node(state: AnalysisState) -> dict:
     )
 
     # Extract valid historical price observations
-    prices = [
-        price
-        for point in historical_data.get("prices", [])
-        if (price := to_float(point.get("price"))) is not None
-    ]
+    price_history = []
+
+    for point in historical_data.get("prices", []):
+        price = to_float(point.get("price"))
+
+        if price is not None:
+            price_history.append({
+                "timestamp": point.get("timestamp"),
+                "price_usd": price,
+            })
+
+    prices = [point["price_usd"] for point in price_history]
 
     # Extract valid historical 24-hour volume observations
     volumes = [
@@ -95,6 +109,14 @@ def metrics_node(state: AnalysisState) -> dict:
     # Calculate their average instead of summing and double counting them
     average_volume = mean(volumes) if volumes else None
 
+    # Calculate technical indicators from historical price observations
+    sma = calculate_sma(price_history, window_size=20)
+    ema = calculate_ema(price_history, window_size=20)
+    rsi = calculate_rsi(price_history, window_size=14)
+    macd = calculate_macd(price_history)
+    volatility = calculate_volatility(price_history, window_size=24)
+    drawdown = calculate_drawdown(price_history)
+
     metrics = MarketMetrics(
         current_price_usd=current_price,
         market_cap_usd=market_cap,
@@ -106,6 +128,12 @@ def metrics_node(state: AnalysisState) -> dict:
         average_price_usd=average_price,
         price_volatility_pct=price_volatility,
         average_volume_24h_usd=average_volume,
+        sma=sma,
+        ema=ema,
+        rsi=rsi,
+        macd=macd,
+        volatility=volatility,
+        drawdown=drawdown,
     )
 
     return {"metrics": metrics}

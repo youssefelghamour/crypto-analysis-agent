@@ -68,6 +68,17 @@ class TestReportBuilder(unittest.TestCase):
                 average_price_usd=87500,
                 price_volatility_pct=1.2,
                 average_volume_24h_usd=31000000000,
+                sma=[{"timestamp": 1795859200000, "sma": 88000.0}],
+                ema=[{"timestamp": 1795859200000, "ema": 89000.0}],
+                rsi=[{"timestamp": 1795859200000, "rsi": 65.0}],
+                macd=[{
+                    "timestamp": 1795859200000,
+                    "macd": 200.0,
+                    "signal": 150.0,
+                    "histogram": 50.0,
+                }],
+                volatility=[{"timestamp": 1795859200000, "volatility": 1.5}],
+                drawdown=[{"timestamp": 1795859200000, "drawdown_pct": -2.0}],
             ),
 
             "analysis": MarketAnalysis(
@@ -101,6 +112,16 @@ class TestReportBuilder(unittest.TestCase):
 
         self.assertEqual(report.price_history[0].price_usd, 85000)
         self.assertEqual(report.volume_history[0].volume_usd, 30000000000)
+
+        # Verify technical indicator data is preserved in the report
+        self.assertEqual(len(report.metrics.sma), 1)
+        self.assertEqual(report.metrics.sma[0]["sma"], 88000.0)
+
+        self.assertEqual(len(report.metrics.ema), 1)
+        self.assertEqual(len(report.metrics.rsi), 1)
+        self.assertEqual(len(report.metrics.macd), 1)
+        self.assertEqual(len(report.metrics.volatility), 1)
+        self.assertEqual(len(report.metrics.drawdown), 1)
 
         self.assertEqual(report.news[0].source, "Example News")
         self.assertEqual(report.news[1].source, "example.org")

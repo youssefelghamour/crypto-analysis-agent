@@ -35,6 +35,14 @@ class MarketMetrics(BaseModel):
     # Calculated from historical volume observations
     average_volume_24h_usd: float | None = None
 
+    # Technical indicators
+    sma: list[dict] = Field(default_factory=list)
+    ema: list[dict] = Field(default_factory=list)
+    rsi: list[dict] = Field(default_factory=list)
+    macd: list[dict] = Field(default_factory=list)
+    volatility: list[dict] = Field(default_factory=list)
+    drawdown: list[dict] = Field(default_factory=list)
+
 
 class NewsArticle(BaseModel):
     title: str

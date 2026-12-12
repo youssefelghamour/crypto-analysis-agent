@@ -3,7 +3,8 @@ import uuid
 from graphs.main_graph import build_main_graph
 from schemas.report import MarketReport
 from langchain_core.messages import HumanMessage
-
+from langgraph.checkpoint.postgres import PostgresSaver
+from database.connection import DATABASE_URL
 
 
 class TestReportWorkflow(unittest.TestCase):
@@ -11,9 +12,10 @@ class TestReportWorkflow(unittest.TestCase):
     def test_complete_report_workflow(self):
         """Test a complete cryptocurrency report through the main graph"""
 
-        graph, conn = build_main_graph()
+        with PostgresSaver.from_conn_string(DATABASE_URL) as checkpointer:
+            checkpointer.setup()
+            graph = build_main_graph(checkpointer)
 
-        try:
             config = {
                 "configurable": {
                     "thread_id": f"report-test-{uuid.uuid4()}"
@@ -47,6 +49,13 @@ class TestReportWorkflow(unittest.TestCase):
 
             report = result["final_report"]
 
+            self.assertTrue(report.metrics.sma)
+            self.assertTrue(report.metrics.ema)
+            self.assertTrue(report.metrics.rsi)
+            self.assertTrue(report.metrics.macd)
+            self.assertTrue(report.metrics.volatility)
+            self.assertTrue(report.metrics.drawdown)
+
             print("\nReport generated successfully")
             print("Coin:", report.coin_name)
             print("Period:", report.period_days, "days")
@@ -59,9 +68,13 @@ class TestReportWorkflow(unittest.TestCase):
             print("Limitations:", report.limitations)
             print("\nMarket Metrics:")
             print(result["metrics"])
-
-        finally:
-            conn.close()
+            print("\nTechnical Indicators:")
+            print("SMA:", len(report.metrics.sma))
+            print("EMA:", len(report.metrics.ema))
+            print("RSI:", len(report.metrics.rsi))
+            print("MACD:", len(report.metrics.macd))
+            print("Volatility:", len(report.metrics.volatility))
+            print("Drawdown:", len(report.metrics.drawdown))
 
 
 if __name__ == "__main__":

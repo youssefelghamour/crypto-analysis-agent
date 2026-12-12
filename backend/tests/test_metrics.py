@@ -10,13 +10,10 @@ class TestMetricsNode(unittest.TestCase):
 
         self.state = {
             "market_data": {
-                "status": True,
-                "coin": {
-                    "current_price": 105.0,
-                    "market_cap": 2_000_000,
-                    "total_volume": 500_000,
-                    "price_change_percentage_24h": 5.0,
-                },
+                "current_price": 105.0,
+                "market_cap": 2_000_000,
+                "total_volume": 500_000,
+                "price_change_percentage_24h": 5.0,
             },
             "historical_data": {
                 "status": True,
@@ -78,6 +75,69 @@ class TestMetricsNode(unittest.TestCase):
         self.assertIsNone(metrics.average_price_usd)
         self.assertIsNone(metrics.price_volatility_pct)
         self.assertIsNone(metrics.average_volume_24h_usd)
+
+        # Technical indicators should be empty without historical data
+        self.assertEqual(metrics.sma, [])
+        self.assertEqual(metrics.ema, [])
+        self.assertEqual(metrics.rsi, [])
+        self.assertEqual(metrics.macd, [])
+        self.assertEqual(metrics.volatility, [])
+        self.assertEqual(metrics.drawdown, [])
+
+
+    def test_technical_indicators_calculation(self):
+        """Verify all technical indicators are calculated from sufficient history."""
+
+        prices = [
+            {"timestamp": i * 1000, "price": 100 + i}
+            for i in range(100)
+        ]
+
+        state = {
+            "market_data": self.state["market_data"],
+            "historical_data": {"prices": prices, "volumes": []},
+        }
+
+        metrics = metrics_node(state)["metrics"]
+
+        self.assertTrue(metrics.sma)
+        self.assertTrue(metrics.ema)
+        self.assertTrue(metrics.rsi)
+        self.assertTrue(metrics.macd)
+        self.assertTrue(metrics.volatility)
+        self.assertTrue(metrics.drawdown)
+
+        # Verify the output structure of each indicator
+        self.assertIn("sma", metrics.sma[-1])
+        self.assertIn("ema", metrics.ema[-1])
+        self.assertIn("rsi", metrics.rsi[-1])
+
+        self.assertEqual(
+            set(metrics.macd[-1].keys()),
+            {"timestamp", "macd", "signal", "histogram"},
+        )
+
+        self.assertIn("volatility", metrics.volatility[-1])
+        self.assertIn("drawdown_pct", metrics.drawdown[-1])
+
+        # SMA(20): average of the last 20 prices (180 to 199)
+        self.assertAlmostEqual(metrics.sma[-1]["sma"], 189.5)
+
+        # EMA(20) should be close to the latest price
+        self.assertGreater(metrics.ema[-1]["ema"], 180)
+
+        # RSI should indicate strong upward momentum
+        self.assertAlmostEqual(metrics.rsi[-1]["rsi"], 100)
+
+        # MACD should be positive
+        self.assertGreater(metrics.macd[-1]["macd"], 0)
+
+        # Volatility should be zero for constant percentage returns
+        # Not zero here: prices increase by a constant amount, not a constant percentage
+        self.assertGreater(metrics.volatility[-1]["volatility"], 0)
+
+        # Drawdown should be zero because every price makes a new high
+        self.assertEqual(metrics.drawdown[-1]["drawdown_pct"], 0)
 
 
 if __name__ == "__main__":

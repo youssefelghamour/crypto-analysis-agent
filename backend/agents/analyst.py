@@ -24,12 +24,54 @@ Return a structured market analysis.
 """
 
 
+def build_indicators_evidence(metrics: dict) -> dict:
+    """Extract relevant technical indicator values for the analyst
+        Inlucding only the last values, removing large historical time series
+    """
+
+    return {
+        "sma": metrics["sma"][-1] if metrics.get("sma") else None,
+        "ema": metrics["ema"][-1] if metrics.get("ema") else None,
+        "rsi": metrics["rsi"][-1] if metrics.get("rsi") else None,
+        "macd": metrics["macd"][-1] if metrics.get("macd") else None,
+        "volatility": (
+            metrics["volatility"][-1]
+            if metrics.get("volatility") else None
+        ),
+        "drawdown": {
+            "current": metrics["drawdown"][-1],
+            "maximum": min(
+                point["drawdown_pct"]
+                for point in metrics["drawdown"]
+            ),
+        } if metrics.get("drawdown") else None,
+    }
+
+
 def analyst_node(state: dict) -> dict:
     """Generate a structured analysis from raw research and calculated metrics."""
 
     analyst = llm.with_structured_output(MarketAnalysis)
 
     metrics = state["metrics"]
+
+    if hasattr(metrics, "model_dump"):
+        metrics = metrics.model_dump()
+
+    # Indicators with time series to omit from the evidence
+    indicators = ["sma", "ema", "rsi", "macd", "volatility", "drawdown"]
+
+    metrics_evidence = {}
+
+    for metric in metrics:
+        if metric not in indicators:
+            metrics_evidence[metric] = metrics[metric]
+
+    indicators = build_indicators_evidence(metrics)
+
+    # Include indicators short evidence
+    for indicator in indicators:
+        metrics_evidence[indicator] = indicators[indicator]
 
     evidence = {
         "coin": {
@@ -41,11 +83,7 @@ def analyst_node(state: dict) -> dict:
         "market_data": state["market_data"],
         # "historical_data": state["historical_data"],
         "news_data": state["news_data"],
-        "metrics": (
-            metrics.model_dump()
-            if hasattr(metrics, "model_dump")
-            else metrics
-        ),
+        "metrics": metrics_evidence,
         "data_errors": {
             "validation": state["validation_error"],
             "market": state["market_error"],
