@@ -410,3 +410,39 @@ Historical price and volume data are handled differently during report creation 
 `discussion_node()` in `main_graph.py` filters `price_history` and `volume_history` out of previous report messages before passing conversation history to the discussion subgraph.
 
 **Why:** Historical data is needed for calculations and frontend visualizations, but including large time-series lists in the LLM's conversation context wastes tokens. Filtering them during retrieval preserves the data in the saved reports while keeping the discussion context smaller.
+
+
+### Technical Indicators Handling
+
+The `metrics_node` calculates six technical indicators from the historical price data:
+
+- SMA
+- EMA
+- RSI
+- MACD
+- Rolling volatility
+- Drawdown
+
+Their complete time series are stored inside the `metrics` field of `AnalysisState`, alongside the existing market metrics.
+
+#### Analyst Input
+
+Passing all indicator observations to the Analyst would unnecessarily increase its input size.
+
+Instead, `analyst_node` builds a separate evidence object containing selected indicator values and relevant observations needed for the analysis.
+
+The complete indicator time series remain unchanged in `state["metrics"]`.
+Only the compact evidence object is passed to the Analyst.
+
+This means the Analyst can interpret the indicators without receiving their entire time series.
+
+#### Report Builder
+
+The `report_builder_node` uses the complete `metrics` data from the state when assembling the final report.
+This preserves all indicator observations for storage in PostgreSQL and later visualization in the frontend.
+
+### Discussion Workflow
+
+Technical indicator time series are not added to conversation messages.
+
+They are stored in the `metrics` state field and are separate from the `messages` field used by the discussion workflow. Therefore, there is no need to remove indicator data from discussion messages or tool responses. The analyst only receives them from a a built evidence.

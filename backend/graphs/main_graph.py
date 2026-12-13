@@ -52,11 +52,22 @@ def build_main_graph(checkpointer):
                 content = message.content
                 try:
                     data = json.loads(content)
+
+                    # Make sure it's a report message
                     if isinstance(data, dict):
                         data.pop("price_history", None)
                         data.pop("volume_history", None)
+
+                        # Remove bulky time series of indicators from metrics in report messages
+                        metrics = data.get("metrics", {})
+
+                        if isinstance(metrics, dict):
+                            for key in ("sma", "ema", "rsi", "macd", "volatility", "drawdown"):
+                                metrics.pop(key, None)
+
                         content = json.dumps(data)
                         message = message.model_copy(update={"content": content})
+                        
                 except (json.JSONDecodeError, TypeError):
                     pass
 

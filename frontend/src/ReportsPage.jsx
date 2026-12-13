@@ -106,7 +106,7 @@ export default function ReportsPage({ userId }) {
                             onClick={() => openReport(report.id)}
                         >
                             <strong>{report.title}</strong>
-                            <p>{report.prompt}</p>
+                            <p>{report.prompt.slice(0, 60)}{(report.prompt.length > 50) ? "..." : ""}</p>
                             <span className="report-card-date">
                                 {new Date(report.created_at).toLocaleDateString()}
                             </span>

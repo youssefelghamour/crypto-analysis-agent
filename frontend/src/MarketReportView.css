@@ -7,8 +7,6 @@
   width: 100%;
 }
 
-/* Header */
-
 .report-header {
   display: flex;
   justify-content: space-between;
@@ -40,20 +38,9 @@
   font-weight: bold;
 }
 
-.confidence-high {
-  color: #15803d;
-  background: #dcfce7;
-}
-
-.confidence-medium {
-  color: #b45309;
-  background: #fef3c7;
-}
-
-.confidence-low {
-  color: #b91c1c;
-  background: #fee2e2;
-}
+.confidence-high { color: #15803d; background: #dcfce7; }
+.confidence-medium { color: #b45309; background: #fef3c7; }
+.confidence-low { color: #b91c1c; background: #fee2e2; }
 
 /* Sections */
 
@@ -72,7 +59,6 @@
 .report-section li {
   font-size: 14px;
   line-height: 1.6;
-  /*color: #46566b;*/
   color: black;
 }
 
@@ -81,13 +67,11 @@
   margin: 0;
 }
 
-.report-section li + li {
-  margin-top: 8px;
-}
+.report-section li + li { margin-top: 8px; }
 
 /* Findings */
 
-.assistant .message .report-findings-list {
+.market-report .report-section .report-findings-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -96,11 +80,11 @@
   list-style: none;
 }
 
-.assistant .message .report-findings-list li {
+.market-report .report-section .report-findings-list li {
   position: relative;
   margin: 0;
   padding: 16px 16px 16px 38px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e8ebef;
   border-radius: 10px;
   color: #46566b;
@@ -109,7 +93,7 @@
   font-weight: 500;
 }
 
-.assistant .message .report-findings-list li::before {
+.market-report .report-section .report-findings-list li::before {
   content: "✓";
   position: absolute;
   left: 14px;
@@ -127,9 +111,7 @@
   border-radius: 0 8px 8px 0;
 }
 
-.report-section .confidence-badge {
-  margin-bottom: 14px;
-}
+.report-section .confidence-badge { margin-bottom: 14px; }
 
 /* Metrics */
 
@@ -144,7 +126,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 18px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e3e9ef;
   border-radius: 12px;
 }
@@ -163,82 +145,14 @@
   font-weight: 600;
 }
 
-/* Charts */
 
-.report-chart {
-  width: 100%;
-  height: 300px;
-  min-width: 0;
-  padding: 16px;
-  box-sizing: border-box;
-  border: 1px solid #e8ebef;
-  border-radius: 10px;
-  background: #fff;
-}
 
-/* Chart axes */
 
-.report-chart .recharts-cartesian-axis-line,
-.report-chart .recharts-cartesian-axis-tick-line {
-  stroke: transparent;
-}
 
-.report-chart .recharts-cartesian-axis-tick-value {
-  fill: #94a0b0;
-  font-family: 'Satoshi', sans-serif;
-  font-size: 11px;
-}
 
-/* Grid */
 
-.report-chart .recharts-cartesian-grid line {
-  stroke: #edf0f3;
-  stroke-dasharray: 3 4;
-}
 
-/* Tooltip */
 
-.report-chart .recharts-tooltip-wrapper {
-  outline: none;
-}
-
-.report-chart .recharts-default-tooltip {
-  padding: 10px 13px !important;
-  border: 1px solid #273449 !important;
-  border-radius: 9px !important;
-  background: #202b3c !important;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16) !important;
-}
-
-.report-chart .recharts-tooltip-label {
-  margin-bottom: 6px !important;
-  color: #aebaca !important;
-  font-family: 'Satoshi', sans-serif;
-  font-size: 11px !important;
-}
-
-.report-chart .recharts-tooltip-item {
-  color: #fff !important;
-  font-family: 'Satoshi', sans-serif;
-  font-size: 13px !important;
-}
-
-/* Chart lines and areas */
-
-.report-chart .recharts-line-curve {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.report-chart .recharts-area {
-  stroke-linecap: round;
-}
-
-/* Animation */
-
-.report-chart .recharts-surface {
-  overflow: visible;
-}
 
 /* News */
 
@@ -303,6 +217,14 @@
   .report-findings-list {
     grid-template-columns: 1fr;
   }
+
+  .technical-chart-panel .report-section:first-child .report-chart {
+    height: 280px;
+  }
+
+  .technical-chart-panel .report-chart {
+    height: 150px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -313,4 +235,286 @@
   .report-header {
     flex-direction: column;
   }
+}
+
+
+
+/* Technical charts only */
+
+/* Workspace */
+.technical-chart-panel {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e5e9ef;
+  border-radius: 10px;
+}
+
+/* Remove chart headings */
+.technical-chart-panel .report-section > h1,
+.technical-chart-panel .report-section > h2,
+.technical-chart-panel .report-section > h3,
+.technical-chart-panel .report-section > h4,
+.technical-chart-panel .report-section > h5,
+.technical-chart-panel .report-section > h6 {
+  display: none !important;
+}
+
+/* Individual chart rows */
+.technical-chart-panel .report-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #b8c2ce;
+  background: transparent;
+  box-shadow: none;
+}
+
+.technical-chart-panel .report-section:last-child {
+  border-bottom: 0;
+}
+
+.technical-chart-panel .report-chart {
+  width: 100%;
+  height: 175px;
+  min-width: 0;
+}
+
+.technical-chart-panel .report-section:first-child .report-chart {
+  height: 270px;
+}
+
+/* Axes and grid */
+.technical-chart-panel .recharts-cartesian-grid-horizontal line {
+  stroke: #edf0f3;
+  stroke-dasharray: 3 3;
+}
+
+.technical-chart-panel .recharts-cartesian-axis-tick-value {
+  fill: #8993a2;
+  font-size: 10px;
+}
+
+/* Recharts legends — compact labels inside plot area */
+.technical-chart-panel .recharts-wrapper {
+  overflow: visible;
+}
+
+.technical-chart-panel .recharts-legend-wrapper {
+  position: absolute !important;
+  top: 5px !important;
+  left: 12px !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+.technical-chart-panel .recharts-default-legend {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  text-align: left;
+}
+
+.technical-chart-panel .recharts-legend-item {
+  display: inline-flex !important;
+  align-items: center;
+  margin: 0 !important;
+}
+
+.technical-chart-panel .recharts-legend-item-text {
+  color: #687586 !important;
+  font-size: 10px !important;
+  font-weight: 600;
+}
+
+/* Reference lines */
+.technical-chart-panel .recharts-reference-line line {
+  stroke: #c5cbd3;
+  stroke-dasharray: 4 4;
+}
+
+/* Tooltips */
+.technical-chart-panel .recharts-default-tooltip {
+  padding: 9px 12px !important;
+  background: #fff !important;
+  border: 1px solid #e5e9ef !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
+}
+
+.technical-chart-panel .recharts-tooltip-label {
+  color: #8993a2 !important;
+  font-size: 11px;
+}
+
+.technical-chart-panel .recharts-tooltip-item {
+  color: #465568 !important;
+  font-size: 11px;
+}
+
+/* Responsive chart sizing */
+@media (max-width: 650px) {
+  .technical-chart-panel {
+    padding: 14px;
+  }
+
+  .technical-chart-panel .report-chart {
+    height: 150px;
+  }
+
+  .technical-chart-panel .report-section:first-child .report-chart {
+    height: 220px;
+  }
+}
+
+/* Shared timeline label above the technical charts */
+.technical-chart-panel {
+  position: relative;
+}
+
+.technical-chart-panel::before {
+  content: "TIMELINE";
+  display: block;
+  margin: 0 0 8px 12px;
+  color: #718096;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+/* Keep one visible X-axis on the final chart only */
+.technical-chart-panel .report-section:not(:first-child) .recharts-xAxis,
+.technical-chart-panel .report-section:not(:first-child) .recharts-xAxis-tick-labels {
+  display: none;
+}
+
+/* Subtle vertical and horizontal grid lines */
+.technical-chart-panel .recharts-cartesian-grid-horizontal line,
+.technical-chart-panel .recharts-cartesian-grid-vertical line {
+  stroke: #b8c2ce !important;
+  stroke-width: 0.8px !important;
+  stroke-dasharray: 3 4 !important;
+  opacity: 0.8 !important;
+}
+
+/* Consistent axis styling */
+.technical-chart-panel .recharts-cartesian-axis-line,
+.technical-chart-panel .recharts-cartesian-axis-tick-line {
+  stroke: #b8c2ce !important;
+}
+
+.technical-chart-panel .recharts-cartesian-axis-tick-value {
+  fill: #718096 !important;
+  font-size: 10px;
+}
+
+/* Trading terminal details */
+.technical-chart-panel .recharts-wrapper {
+  cursor: crosshair;
+}
+
+.technical-chart-panel .recharts-cartesian-axis-tick-value,
+.technical-chart-panel .recharts-reference-line text,
+.technical-chart-panel .recharts-default-tooltip {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.technical-chart-panel .report-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* Show the tooltip only on the hovered chart, above the neighbouring charts */
+.technical-chart-panel .report-chart:not(:hover) .recharts-tooltip-wrapper {
+  display: none;
+}
+
+.technical-chart-panel .report-chart:hover {
+  position: relative;
+  z-index: 10;
+}
+
+/* Sidebar next to the charts */
+.market-report { container-type: inline-size; }
+.report-grid { display: flex; flex-direction: column; gap: 20px; }
+.report-sidebar .report-section { padding-bottom: 14px; }
+.report-sidebar .report-section h3 { margin-bottom: 8px; color: #718096; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.report-sidebar .report-metrics { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 20px; }
+.report-sidebar .report-metric { flex-direction: row; justify-content: space-between; align-items: center; padding: 7px 0; border: 0; border-bottom: 1px solid #edf0f3; border-radius: 0; background: none; }
+.report-sidebar .report-metric strong { font-size: 13px; text-align: right; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.report-sidebar .report-metric strong.up { color: #2f9275; }
+.report-sidebar .report-metric strong.down { color: #cc5f65; }
+.report-sidebar .report-metric strong.warn { color: #b45309; }
+
+@container (min-width: 760px) {
+  .report-grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; align-items: start; }
+  .report-grid .technical-chart-panel { grid-column: 1; grid-row: 1; min-width: 0; }
+  .report-sidebar { grid-column: 2; grid-row: 1; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .report-sidebar .report-metrics { grid-template-columns: 1fr; }
+}
+
+/* Tooltip card */
+.technical-chart-panel .recharts-default-tooltip { min-width: 200px; padding: 10px 12px !important; border-radius: 10px !important; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important; }
+.technical-chart-panel .report-tooltip-date { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid #edf0f3; color: #718096; font-size: 11px; font-weight: 600; }
+.technical-chart-panel .report-tooltip-row { align-items: center; font-size: 11px; line-height: 1.7; }
+.report-tooltip-row span { display: flex; align-items: center; gap: 7px; color: #718096; }
+.report-tooltip-row i { width: 7px; height: 7px; border-radius: 50%; }
+.report-tooltip-row strong { color: #26364a; font-weight: 600; }
+
+/* News cards */
+.market-report .report-news-card { gap: 6px; padding: 12px 14px; border-left: 3px solid #cbd5e1; border-radius: 8px; }
+.market-report .report-news-card:hover { border-left-color: #44688f; }
+.market-report .report-news-meta { justify-content: flex-start; font-size: 11px; }
+.market-report .report-news-card h4 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; font-size: 13px; }
+.report-news-card .report-news-link { display: none; }
+
+/* Charts section title */
+.market-report .report-charts-title { margin: 0 0 -6px; color: #26364a; font-size: 17px; font-weight: 650; }
+
+
+/* Findings in one column when the report is narrow, on either page */
+@container (max-width: 650px) {
+  .market-report .report-section .report-findings-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Discussion page: the message bubble takes the full width when it holds a report */
+.message:has(.market-report) {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Keep chat link styles off the news cards */
+.market-report .report-news a.report-news-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Quick summary above the charts */
+.market-report .report-ticker { margin: -8px 0 -6px; color: #778397; font-size: 12px; }
+.market-report .ticker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.market-report .ticker h4 { margin: 0; color: #26364a; font-size: 20px; font-weight: 600; }
+.market-report .ticker strong { color: #26364a; font-size: 26px; }
+.market-report .ticker b { color: #778397; font-size: 14px; }
+.market-report .ticker b.up { color: #2f9275; }
+.market-report .ticker b.down { color: #cc5f65; }
+
+/* Drawdown label at the bottom */
+.technical-chart-panel .drawdown-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 0;
+  color: #687586;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.drawdown-label i {
+  width: 14px;
+  height: 2px;
+  background: #c26b75;
 }

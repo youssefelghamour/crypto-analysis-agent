@@ -15,3 +15,23 @@ button,
 textarea {
   font-family: inherit;
 }
+
+:root {
+  /* Text */
+  --color-text: #26364a;
+  --color-muted: #778397;
+
+  /* Surfaces */
+  --color-bg: #f8f9fb;
+  --color-surface: #ffffff;
+  --color-border: #e8ebef;
+
+  /* Accent (graphite) */
+  --color-accent: #1f2937;
+  --color-accent-soft: #eef0f3;
+  --color-focus: #94a3b8;
+
+  /* Market */
+  --color-up: #2f9275;
+  --color-down: #cc5f65;
+}

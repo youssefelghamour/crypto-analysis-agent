@@ -7,6 +7,14 @@ import MarketWatch from "./MarketWatch";
 import MarketPerformance from "./MarketPerformance";
 import MarketReportView from "./MarketReportView";
 import ReportsPage from "./ReportsPage";
+import {
+  LayoutDashboard,
+  ChartNoAxesCombined,
+  FileText,
+  MessageCircle,
+  Bitcoin,
+  ArrowUpRight
+} from "lucide-react";
 
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -321,7 +329,9 @@ function App() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">₿</div>
+          <div className="brand-icon">
+            <Bitcoin size={22} />
+          </div>
           <div>
             <strong>Crypto Analysis Agent</strong>
             <span></span>
@@ -335,28 +345,32 @@ function App() {
             className={activePage === "overview" ? "nav-item active" : "nav-item"}
             onClick={() => navigateToPage("overview")}
           >
-            <span>▦</span> Overview
+            <LayoutDashboard size={18} />
+            Overview
           </button>
 
           <button
             className={activePage === "analysis" ? "nav-item active" : "nav-item"}
             onClick={() => navigateToPage("analysis")}
           >
-            <span>⌁</span> Market analysis
+            <ChartNoAxesCombined size={18} />
+            Market analysis
           </button>
 
           <button
             className={activePage === "reports" ? "nav-item active" : "nav-item"}
             onClick={() => navigateToPage("reports")}
           >
-            <span>▤</span> Reports
+            <FileText size={18} />
+            Reports
           </button>
 
           <button
             className={activePage === "discussion" ? "nav-item active" : "nav-item"}
             onClick={() => navigateToPage("discussion")}
           >
-            <span>◌</span> Discussion
+            <MessageCircle size={18} />
+            Discussion
           </button>
         </nav>
 
@@ -444,25 +458,35 @@ function App() {
             </div>
 
             <div className="research-section">
-              <div className="section-heading">
-                <h3>Research workspace</h3>
-                <span>AI-powered analysis</span>
-              </div>
+              <div className="research-panel">
+                <div className="research-panel-content">
+                  <div className="research-brand">
+                    <span className="research-brand-small">CRYPTO RESEARCH</span>
+                    <h3>Understand the market.</h3>
+                    <p>
+                      Analyze price movements, technical indicators and market developments,
+                      or ask AI to investigate a question.
+                    </p>
+                  </div>
 
-              <div className="research-grid">
-                <button className="research-card" onClick={() => setActivePage("discussion")}>
-                  <span className="research-icon">↗</span>
-                  <strong>Generate a market report</strong>
-                  <p>Explore a cryptocurrency's performance, metrics, news and risks.</p>
-                  <span className="card-action">Start research →</span>
-                </button>
+                  <div className="research-options">
+                    <button
+                      className="research-option"
+                      onClick={() => setActivePage("discussion")}
+                    >
+                      <span>Generate market report</span>
+                      <ArrowUpRight size={17} />
+                    </button>
 
-                <button className="research-card" onClick={() => setActivePage("discussion")}>
-                  <span className="research-icon">⌕</span>
-                  <strong>Discuss the market</strong>
-                  <p>Ask questions, compare assets and explore market developments.</p>
-                  <span className="card-action">Open discussion →</span>
-                </button>
+                    <button
+                      className="research-option"
+                      onClick={() => setActivePage("discussion")}
+                    >
+                      <span>Start a market discussion</span>
+                      <ArrowUpRight size={17} />
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
