@@ -1,0 +1,127 @@
+/* Report form */
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  animation: formEnter 0.18s ease-out;
+}
+
+@keyframes formEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.report-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-form-group > label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Cryptocurrency input */
+.report-form input[type="text"] {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.report-form input[type="text"]::placeholder {
+  color: var(--color-muted);
+}
+
+.report-form input[type="text"]:focus {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+/* Analysis period */
+.report-period-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.report-period-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.report-period-options label:has(input:checked) {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.report-period-options input {
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* Form actions */
+.report-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.report-form-actions button {
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+/* Generate button */
+.report-form-submit {
+  background: var(--color-accent);
+  color: white;
+  border: 1px solid var(--color-accent);
+}
+
+.report-form-submit:hover {
+  background: #374151;
+  border-color: #374151;
+}
+
+/* Cancel button */
+.report-form-cancel {
+  background: var(--color-surface);
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+}
+
+.report-form-cancel:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Disabled state */
+.report-form-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

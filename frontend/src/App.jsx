@@ -7,6 +7,7 @@ import MarketWatch from "./MarketWatch";
 import MarketPerformance from "./MarketPerformance";
 import MarketReportView from "./MarketReportView";
 import ReportsPage from "./ReportsPage";
+import ReportForm from "./ReportForm";
 import {
   LayoutDashboard,
   ChartNoAxesCombined,
@@ -78,6 +79,7 @@ function App() {
   });
   const [globalStats, setGlobalStats] = useState(null);
   const [conversations, setConversations] = useState([]);
+  const [showReportForm, setShowReportForm] = useState(false);
 
 
   /** Saves threadId to localStorage whenever it changes in state */
@@ -198,13 +200,14 @@ function App() {
     setConversations(data);
   }
 
-  async function sendMessage(event) {
-    event.preventDefault();
+  async function sendMessage(event, prompt = null) {
+    event?.preventDefault();
 
     // Flag to check if we're creating a new cnoversation
     const isNewConversation = !threadId;
 
-    const message = input.trim();
+    // Get the message from the report form or the input field
+    const message = (prompt ?? input).trim();
     if (!message || loading) return;
 
     setInput("");
@@ -219,7 +222,9 @@ function App() {
         body: JSON.stringify({
           user_id: userId,
           message,
-          thread_id: threadId,
+          // makes sure report submissions start a new conversation rather than accidentally
+          // using the previous threadId because startNewChat() may not have updated threadId yet
+          thread_id: prompt ? null : threadId,
         }),
       });
 
@@ -324,6 +329,10 @@ function App() {
     window.history.pushState({}, "", paths[page]);
   }
 
+  async function handleReportSubmit(prompt) {
+    startNewChat();
+    sendMessage(null, prompt);
+  }
 
   return (
     <div className="app">
@@ -469,23 +478,28 @@ function App() {
                     </p>
                   </div>
 
-                  <div className="research-options">
-                    <button
-                      className="research-option"
-                      onClick={() => setActivePage("discussion")}
-                    >
-                      <span>Generate market report</span>
-                      <ArrowUpRight size={17} />
-                    </button>
+                  {showReportForm ? (
+                    <ReportForm onClose={() => setShowReportForm(false)} onSubmit={(prompt) => handleReportSubmit(prompt)} />
+                  ) : (
+                    <div className="research-options">
+                      <button
+                        className="research-option"
+                        onClick={() => setShowReportForm(true)}
+                      >
+                        <span>Generate market report</span>
+                        <ArrowUpRight size={17} />
+                      </button>
 
-                    <button
-                      className="research-option"
-                      onClick={() => setActivePage("discussion")}
-                    >
-                      <span>Start a market discussion</span>
-                      <ArrowUpRight size={17} />
-                    </button>
-                  </div>
+                      <button
+                        className="research-option"
+                        onClick={() => setActivePage("discussion")}
+                      >
+                        <span>Start a market discussion</span>
+                        <ArrowUpRight size={17} />
+                      </button>
+                    </div>
+                  )}
+                  
                 </div>
               </div>
             </div>
