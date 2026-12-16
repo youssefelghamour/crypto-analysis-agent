@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./ReportForm.css";
 
 
-export default function ReportForm({ onClose, onSubmit }) {
+export default function ReportForm({ onClose, onSubmit, pageClass = "" }) {
     const [coin, setCoin] = useState("");
     const [period, setPeriod] = useState("7 days");
 
@@ -16,7 +16,7 @@ export default function ReportForm({ onClose, onSubmit }) {
     }
 
     return (
-        <form className="report-form" onSubmit={handleSubmit}>
+        <form className={`report-form ${pageClass}`} onSubmit={handleSubmit}>
             <div className="report-form-group">
                 <label htmlFor="coin">Cryptocurrency:</label>
                 <input
@@ -25,7 +25,10 @@ export default function ReportForm({ onClose, onSubmit }) {
                     type="text"
                     value={coin}
                     onChange={(e) => setCoin(e.target.value)}
-                    placeholder="Search or enter a coin name (e.g. Bitcoin)"
+                    placeholder= {
+                        pageClass === "reports-page-form"
+                        ? "Enter a coin name to generate a new report (e.g. Bitcoin)"
+                        : "Search or enter a coin name (e.g. Bitcoin)"}
                     required
                 />
             </div>

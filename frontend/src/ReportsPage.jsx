@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import MarketReportView from "./MarketReportView";
 import "./MarketReportView.css";
 import "./ReportsPage.css";
+import ReportForm from "./ReportForm";
 
 
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 
-export default function ReportsPage({ userId }) {
+export default function ReportsPage({ userId, handleReportSubmit }) {
     const [reports, setReports] = useState([]);
     const [selectedReport, setSelectedReport] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -89,31 +90,40 @@ export default function ReportsPage({ userId }) {
             <div className="reports-header">
                 <div>
                     <span className="eyebrow">YOUR RESEARCH</span>
-                    <h2>Research reports</h2>
+                    <h2>Previous reports</h2>
                     <p>Your previously generated market reports.</p>
                 </div>
                 <span>{reports.length} reports</span>
             </div>
 
-            {reports.length === 0 ? (
-                <p>No reports generated yet.</p>
-            ) : (
-                <div className="reports-list">
-                    {reports.map((report) => (
-                        <button
-                            key={report.id}
-                            className="report-card"
-                            onClick={() => openReport(report.id)}
-                        >
-                            <strong>{report.title}</strong>
-                            <p>{report.prompt.slice(0, 60)}{(report.prompt.length > 50) ? "..." : ""}</p>
-                            <span className="report-card-date">
-                                {new Date(report.created_at).toLocaleDateString()}
-                            </span>
-                        </button>
-                    ))}
-                </div>
-            )}
+            <div className="reports-create">
+                <ReportForm
+                    pageClass="reports-page-form"
+                    onSubmit={handleReportSubmit}
+                />
+            </div>
+
+            <div className="reports-section">
+                {reports.length === 0 ? (
+                    <p>No reports generated yet.</p>
+                ) : (
+                    <div className="reports-list">
+                        {reports.map((report) => (
+                            <button
+                                key={report.id}
+                                className="report-card"
+                                onClick={() => openReport(report.id)}
+                            >
+                                <strong>{report.title}</strong>
+                                <p>{report.prompt.slice(0, 60)}{report.prompt.length > 50 ? "..." : ""}</p>
+                                <span className="report-card-date">
+                                    {new Date(report.created_at).toLocaleDateString()}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
         </section>
     );
 }

@@ -588,7 +588,7 @@ function App() {
         )}
 
         {activePage === "reports" && (
-          <ReportsPage userId={userId} />
+          <ReportsPage userId={userId} handleReportSubmit={handleReportSubmit} />
         )}
 
         {(activePage === "analysis") && (
