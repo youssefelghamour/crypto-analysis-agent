@@ -98,9 +98,23 @@
 
 /* Generate button */
 .report-form-submit {
+  display: flex;
+  flex-direction: row;
   background: var(--color-accent);
   color: white;
   border: 1px solid var(--color-accent);
+  padding: 5px 16px !important;
+  gap: 5px;
+  align-items: center;
+}
+
+.report-form-submit img {
+  filter: invert(1);
+}
+
+.report-form-submit:hover img {
+  content: url("./assets/wings-up-transparent.png");
+  filter: invert(1);
 }
 
 .report-form-submit:hover {

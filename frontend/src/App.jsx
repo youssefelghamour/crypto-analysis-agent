@@ -16,6 +16,9 @@ import {
   Bitcoin,
   ArrowUpRight
 } from "lucide-react";
+import wingsUp from "./assets/wings-up-transparent.png";
+import wingsDown from "./assets/wings-down-transparent.png";
+import drongoGif from "./assets/flying-drongo-gif.gif";
 
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -339,10 +342,10 @@ function App() {
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon">
-            <Bitcoin size={22} />
+            <img src="/src/assets/logo.jpeg" alt="RECON" />
           </div>
           <div>
-            <strong>Crypto Analysis Agent</strong>
+            <strong>Recon</strong>
             <span></span>
           </div>
         </div>
@@ -487,7 +490,7 @@ function App() {
                         onClick={() => setShowReportForm(true)}
                       >
                         <span>Generate market report</span>
-                        <ArrowUpRight size={17} />
+                        <img className="option-bird" src={wingsDown} alt="" />
                       </button>
 
                       <button
@@ -495,7 +498,7 @@ function App() {
                         onClick={() => setActivePage("discussion")}
                       >
                         <span>Start a market discussion</span>
-                        <ArrowUpRight size={17} />
+                        <img className="option-bird" src={wingsDown} alt="" />
                       </button>
                     </div>
                   )}
@@ -556,7 +559,10 @@ function App() {
 
                 {loading && (
                   <div className="message-row assistant">
-                    <div className="message loading-message">Analyzing market data...</div>
+                    <div className="message loading-message">
+                      <img src={drongoGif} alt="" className="loading-bird" />
+                      <span>Analyzing market data ...</span>
+                    </div>
                   </div>
                 )}
               </div>

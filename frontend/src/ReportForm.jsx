@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./ReportForm.css";
+import wingsDown from "./assets/wings-down-transparent.png";
 
 
 export default function ReportForm({ onClose, onSubmit, pageClass = "" }) {
@@ -55,6 +56,7 @@ export default function ReportForm({ onClose, onSubmit, pageClass = "" }) {
             <div className="report-form-actions">
                 <button className="report-form-submit" type="submit">
                     Generate report
+                    <img className="option-bird" src={wingsDown} alt="" />
                 </button>
                 <button className="report-form-cancel" type="button" onClick={onClose}>
                     Cancel

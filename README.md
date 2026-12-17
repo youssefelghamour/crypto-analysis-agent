@@ -1,7 +1,15 @@
 
 <div align="center">
-  <h1>Crypto Analysis Agent</h1>
+  <img
+    src="frontend/src/assets/logo.jpeg"
+    alt="RECON drongo logo"
+    width="140"
+    style="border-radius: 16px;"
+  />
+  
+  <h1>RECON</h1>
   <p><strong>AI-powered cryptocurrency research and market analysis</strong></p>
+
   <p>
     <a href="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white"><img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white" alt="Python"></a>
     <a href="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB"><img src="https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB" alt="React"></a>
