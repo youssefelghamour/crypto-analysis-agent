@@ -19,8 +19,7 @@
     <a href="https://img.shields.io/badge/Groq-F55036"><img src="https://img.shields.io/badge/Groq-F55036" alt="Groq"></a>
   </p>
 
-  https://github.com/user-attachments/assets/caf24414-870b-44f4-a667-39fa4ed09e3a
-
+  https://github.com/user-attachments/assets/9bee0d35-fc6e-48e6-a5e1-6cabd33f5683
 </div>
 
 ## Overview
