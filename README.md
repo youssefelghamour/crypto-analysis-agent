@@ -7,8 +7,8 @@
     style="border-radius: 16px;"
   />
   
-  <h1>RECON</h1>
-  <p><strong>AI-powered cryptocurrency research and market analysis</strong></p>
+  <h1>Recon</h1>
+  <p><strong>AI-powered, multi-agent cryptocurrency research and market analysis</strong></p>
 
   <p>
     <a href="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white"><img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white" alt="Python"></a>
@@ -18,6 +18,9 @@
     <a href="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL"></a>
     <a href="https://img.shields.io/badge/Groq-F55036"><img src="https://img.shields.io/badge/Groq-F55036" alt="Groq"></a>
   </p>
+
+  https://github.com/user-attachments/assets/caf24414-870b-44f4-a667-39fa4ed09e3a
+
 </div>
 
 ## Overview
